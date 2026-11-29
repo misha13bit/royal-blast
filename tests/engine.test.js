@@ -44,3 +44,13 @@ test("reshuffle returns a board without matches and with a legal move",()=>{
   assert.equal(findMatches(next).ids.size,0);
   assert.equal(hasLegalMove(next),true);
 });
+
+test("a special tile activates even when it is part of the match",()=>{
+  const board=Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>({color:(r*3+c*2)%6,special:null})));
+  board[0][0]={color:0,special:"rocket"};
+  board[0][1].color=1;board[0][2].color=0;board[1][1].color=0;
+  const result=resolveSwap(board,{r:1,c:1},{r:0,c:1},makeRng(12));
+  assert.equal(result.accepted,true);
+  assert.ok(result.cleared>3,"rocket should clear more than the triggering three gems");
+  assert.ok(result.score>30);
+});
