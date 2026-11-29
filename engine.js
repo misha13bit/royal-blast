@@ -74,11 +74,12 @@ export function createBoard(seed=1) {
 }
 function adjacent(a,b){return Math.abs(a.r-b.r)+Math.abs(a.c-b.c)===1;}
 function swap(board,a,b){[board[a.r][a.c],board[b.r][b.c]]=[board[b.r][b.c],board[a.r][a.c]];}
-function activateSpecial(board,id,clear,queue,kindOverride=null) {
-  if(clear.has(id))return;
+function activateSpecial(board,id,clear,queue,kindOverride=null,activated=new Set()) {
+  if(activated.has(id))return;
   const [r,c]=coords(id),tile=board[r][c];if(!tile)return;
   const kind=kindOverride||tile.special;
   if(!kind)return;
+  activated.add(id);
   clear.add(id);
   if(kind===SPECIALS.ROCKET){for(let x=0;x<SIZE;x++){clear.add(key(r,x));clear.add(key(x,c));}}
   else if(kind===SPECIALS.BOMB){for(let y=Math.max(0,r-1);y<=Math.min(SIZE-1,r+1);y++)for(let x=Math.max(0,c-1);x<=Math.min(SIZE-1,c+1);x++)clear.add(key(y,x));}
@@ -101,7 +102,7 @@ export function resolveSwap(inputBoard,from,to,random=Math.random) {
   const specialSwap=!!(a?.special||b?.special);
   if(!matches.ids.size&&!specialSwap)return {accepted:false,board:inputBoard,score:0,cleared:0,cascades:0,specialsCreated:[]};
   let score=0,clearedCount=0,cascades=0;const created=[];
-  let pending=new Set(matches.ids),specialMap=classifySpecials(matches,to);
+  let pending=new Set(matches.ids),specialMap=classifySpecials(matches,to),preActivated=new Set();
   if(specialSwap){
     const ia=key(from.r,from.c),ib=key(to.r,to.c);
     if(a?.special&&b?.special){
@@ -109,15 +110,15 @@ export function resolveSwap(inputBoard,from,to,random=Math.random) {
       if(kind===SPECIALS.COLOR){const chosen=a.special===SPECIALS.COLOR?b.color:a.color;for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(board[r][c]?.color===chosen)pending.add(key(r,c));}
       else if(kind===SPECIALS.ROCKET){for(let i=0;i<SIZE;i++){pending.add(key(from.r,i));pending.add(key(to.r,i));pending.add(key(i,from.c));pending.add(key(i,to.c));}}
       else {for(const p of [from,to])for(let r=Math.max(0,p.r-2);r<=Math.min(7,p.r+2);r++)for(let c=Math.max(0,p.c-2);c<=Math.min(7,p.c+2);c++)pending.add(key(r,c));}
-    } else {if(a?.special)activateSpecial(board,ib,pending,[] ,a.special);if(b?.special)activateSpecial(board,ia,pending,[],b.special);}
+    } else {if(a?.special)activateSpecial(board,ib,pending,[],a.special,preActivated);if(b?.special)activateSpecial(board,ia,pending,[],b.special,preActivated);}
   }
   let first=true;
   while(pending.size&&cascades<40){
     cascades++;
-    const clear=new Set(pending),queue=[];
+    const clear=new Set(pending),queue=[],activated=preActivated;
     for(const [id,kind] of specialMap){if(clear.has(id)){const [r,c]=coords(id);if(board[r][c])board[r][c].special=null;board[r][c]={...board[r][c],special:kind};created.push({id,kind});}}
-    for(const id of [...clear]){const [r,c]=coords(id);if(board[r][c]?.special)activateSpecial(board,id,clear,queue);}
-    while(queue.length){const id=queue.shift();if(!clear.has(id))activateSpecial(board,id,clear,queue);}
+    for(const id of [...clear]){const [r,c]=coords(id);if(board[r][c]?.special)activateSpecial(board,id,clear,queue,null,activated);}
+    while(queue.length){const id=queue.shift();activateSpecial(board,id,clear,queue,null,activated);}
     for(const id of clear){const [r,c]=coords(id);if(board[r][c]){score+=10;clearedCount++;board[r][c]=null;}}
     // Newly formed special remains on the board rather than being cleared.
     for(const [id,kind] of specialMap){const [r,c]=coords(id);if(clear.has(id)){board[r][c]={color:Math.floor(random()*COLORS),special:kind};clear.delete(id);}}
