@@ -1,0 +1,31 @@
+name: Build Blender assets
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "blender/**"
+      - ".github/workflows/blender-assets.yml"
+jobs:
+  blender-export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Generate editable and runtime assets
+        run: blender -b --python blender/generate_assets.py
+      - name: Verify generated files
+        run: |
+          test -s assets/models/royal-blast-assets.blend
+          test -s assets/models/royal-blast-assets.glb
+          ls -lh assets/models/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: royal-blast-blender-assets
+          path: |
+            assets/models/royal-blast-assets.blend
+            assets/models/royal-blast-assets.glb
+          if-no-files-found: error
+          retention-days: 30
