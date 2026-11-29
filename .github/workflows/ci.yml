@@ -1,7 +1,7 @@
 name: Verify and deploy Royal Blast
 on:
   push:
-    branches: [main, release/final-game]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -9,7 +9,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: royal-blast-ci
   cancel-in-progress: true
 jobs:
   verify:
@@ -21,16 +21,13 @@ jobs:
           node-version: 20
       - run: npm run verify
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
     needs: verify
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
