@@ -1,0 +1,10 @@
+{
+  "name": "Royal Blast",
+  "short_name": "Royal Blast",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101c3b",
+  "theme_color": "#101c3b",
+  "description": "Original jewel-matching puzzle game",
+  "icons": []
+}
