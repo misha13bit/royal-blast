@@ -1,30 +1,32 @@
 # 👑 Royal Blast
 
-An original, mobile-first match-3 browser game. Built for touch play in modern mobile browsers, including iPhone Safari.
+An original, mobile-first jewel-matching puzzle game for modern browsers, including iPhone Safari.
 
-## Play locally
-Open `index.html` directly in a browser, or serve this folder with any static web server.
+## Play
+- Open the GitHub Pages URL configured in **Settings → Pages** after the deployment workflow succeeds.
+- For local play, serve the repository root with any static HTTP server. ES modules and the service worker do not work reliably from a `file://` URL.
 
-## GitHub Pages
-1. Open **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select `main` and `/ (root)`, then save.
-4. After GitHub Pages publishes the site, open the URL shown in Settings → Pages.
+## Included in this release
+- Responsive 8×8 board with six jewel types.
+- Adjacent swaps, invalid-move rejection, legal-move hints and no-move reshuffle.
+- Cascades, gravity/refill and special pieces: rocket, color orb and T/L blast.
+- Thirty progressively harder campaign levels, map, move limits, score targets and up to three stars per level.
+- Hammer and shuffle boosters, pause/restart, sound and haptics settings.
+- Versioned local campaign save, high score, PWA manifest, original SVG icon and offline app-shell cache.
+- Dependency-free Node.js engine tests and GitHub Actions verification.
 
-## Current prototype features
-- 8×8 board with six jewel types.
-- Adjacent swaps; invalid swaps are rolled back.
-- Match detection, gravity, refill and cascades.
-- Four-match rocket, five-match color clear, and T/L blast marker.
-- Move limit, score target, level progression, hint, shuffle and generated tone effects.
-- Responsive touch-oriented layout and local high-score/progression storage.
+## Controls
+Tap one jewel, then an orthogonally adjacent jewel; or swipe from one cell toward its neighbor. Use the hint to reveal a legal move. The hammer clears one selected jewel; shuffle rearranges the board.
 
-## Important scope note
-This is an original first playable build, not a one-to-one clone of Royal Match. The current build is an early playable foundation; it does not yet include the full commercial-game feature set, authored campaign map, blockers, booster inventory, polished particle animation, or exhaustive automated test coverage. Those are planned follow-up milestones.
+## Development
+Requires Node.js 20 or newer.
+
+```bash
+npm run verify
+```
 
 ## Agent guidance
-See `AGENTS.md` and `.github/agents/` for reusable role instructions. These are prompts and project conventions, not independently hosted autonomous agents.
+`AGENTS.md` and `.github/agents/` contain reusable role prompts for engine, UI/animation, QA/accessibility and release work. They are project instructions, not autonomous hosted agents.
 
-## Project documents
-- `docs/superpowers/specs/2026-11-29-royal-blast-design.md`
-- `docs/superpowers/plans/2026-11-29-royal-blast.md`
+## Scope and honesty
+This is an original independent match-3 game, not a one-to-one Royal Match clone. It does not use Royal Match branding, artwork, audio, levels or proprietary code. This release has a score-based campaign; it does not yet include destructible blockers, server-side accounts, multiplayer, monetization, or a full commercial-scale authored level economy.
