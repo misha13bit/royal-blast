@@ -57,16 +57,20 @@ export function hasLegalMove(board) {
   return false;
 }
 export function createBoard(seed=1) {
-  const rng=makeRng(seed), board=Array.from({length:SIZE},()=>Array(SIZE).fill(null));
-  for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
-    let color,tries=0;
-    do{color=Math.floor(rng()*COLORS);tries++;}while(tries<100&&((c>=2&&board[r][c-1].color===color&&board[r][c-2].color===color)||(r>=2&&board[r-1][c].color===color&&board[r-2][c].color===color)));
-    board[r][c]={color,special:null};
+  const rootRng=makeRng(seed);
+  for(let attempt=0;attempt<80;attempt++){
+    const rng=makeRng(Math.floor(rootRng()*0xffffffff)||1);
+    const board=Array.from({length:SIZE},()=>Array(SIZE).fill(null));
+    for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+      let color,tries=0;
+      do{color=Math.floor(rng()*COLORS);tries++;}while(tries<100&&((c>=2&&board[r][c-1].color===color&&board[r][c-2].color===color)||(r>=2&&board[r-1][c].color===color&&board[r-2][c].color===color)));
+      board[r][c]={color,special:null};
+    }
+    if(!findMatches(board).ids.size&&hasLegalMove(board))return board;
   }
-  if(!hasLegalMove(board)){
-    for(let i=0;i<30&&!hasLegalMove(board);i++){const a=Math.floor(rng()*SIZE),b=Math.floor(rng()*SIZE),c=Math.floor(rng()*SIZE),d=Math.floor(rng()*SIZE);[board[a][b],board[c][d]]=[board[c][d],board[a][b]];}
-  }
-  return board;
+  const fallback=Array.from({length:SIZE},(_,r)=>Array.from({length:SIZE},(_,c)=>({color:(r*2+c*3+Math.floor(r/2))%COLORS,special:null})));
+  if(!findMatches(fallback).ids.size&&hasLegalMove(fallback))return fallback;
+  return createBoard(seed+1);
 }
 function adjacent(a,b){return Math.abs(a.r-b.r)+Math.abs(a.c-b.c)===1;}
 function swap(board,a,b){[board[a.r][a.c],board[b.r][b.c]]=[board[b.r][b.c],board[a.r][a.c]];}
