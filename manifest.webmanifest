@@ -6,5 +6,12 @@
   "background_color": "#101c3b",
   "theme_color": "#101c3b",
   "description": "Original jewel-matching puzzle game",
-  "icons": []
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
