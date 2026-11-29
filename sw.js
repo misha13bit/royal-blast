@@ -1,5 +1,5 @@
 const CACHE="royal-blast-v2";
-const CORE=["./","./index.html","./app.js","./engine.js","./manifest.webmanifest","./icon.svg"];
+const CORE=["./","./index.html","./app.js","./engine.js","./effects.js","./manifest.webmanifest","./icon.svg",...Array.from({length:6},(_,i)=>"./assets/gems/gem-"+i+".svg")];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
