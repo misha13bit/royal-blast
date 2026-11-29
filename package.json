@@ -1,0 +1,12 @@
+{
+  "name": "royal-blast",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check app.js && node --check engine.js",
+    "verify": "npm run check && npm test"
+  },
+  "engines": { "node": ">=20" }
+}
