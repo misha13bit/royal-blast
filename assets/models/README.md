@@ -1,0 +1,1 @@
+Generated Blender sources and GLB exports are produced by `blender/generate_assets.py`. See `blender/README.md`.
